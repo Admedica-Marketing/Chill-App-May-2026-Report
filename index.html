@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chill App — Performance Report | May 2026 | AppStairs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #ffffff; color: #0a0a0a; line-height: 1.6; font-size: 15px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+
+  header.brand-header { background: #000; color: #fff; padding: 32px 0; border-bottom: 4px solid #fff; }
+  .brand-row { display: flex; justify-content: space-between; align-items: center; max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+  .logo-block { display: flex; align-items: center; gap: 18px; }
+  .logo-mark { width: 58px; height: 58px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 28px; letter-spacing: -2px; border-radius: 2px; }
+  .logo-text h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 26px; letter-spacing: 4px; margin: 0; text-transform: uppercase; }
+  .logo-text .tagline { font-size: 10px; letter-spacing: 3.5px; color: #999; text-transform: uppercase; font-weight: 500; margin-top: 4px; }
+  .header-meta { text-align: right; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #aaa; }
+  .header-meta .client { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 3px; }
+
+  .hero { background: linear-gradient(180deg, #000 0%, #111 100%); color: #fff; padding: 64px 0 80px; }
+  .hero h2 { font-family: 'Montserrat', sans-serif; font-size: 54px; font-weight: 900; line-height: 1.05; letter-spacing: -1.5px; margin-bottom: 18px; }
+  .hero h2 span { color: #888; }
+  .hero .period-badge { display: inline-block; border: 1.5px solid #fff; padding: 8px 16px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; margin-bottom: 24px; }
+  .hero p.lead { font-size: 17px; color: #ccc; max-width: 820px; font-weight: 300; }
+
+  section { padding: 72px 0; border-bottom: 1px solid #f0f0f0; }
+  section.alt { background: #fafafa; }
+  .section-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: #000; font-weight: 700; margin-bottom: 8px; display: inline-block; border-bottom: 2px solid #000; padding-bottom: 4px; }
+  .section-title { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -1px; margin: 10px 0 40px; line-height: 1.1; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #000; border: 1px solid #000; }
+  .kpi { background: #fff; padding: 32px 28px; position: relative; }
+  .kpi .kpi-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #777; font-weight: 600; margin-bottom: 12px; }
+  .kpi .kpi-value { font-family: 'Montserrat', sans-serif; font-size: 42px; font-weight: 900; color: #000; letter-spacing: -1.5px; line-height: 1; }
+  .kpi .kpi-sub { font-size: 12px; color: #555; margin-top: 10px; font-weight: 500; }
+  .kpi .kpi-change { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .up { color: #0a7a0a; }
+  .down { color: #b00020; }
+  .flat { color: #777; }
+
+  .big-callout { background: #000; color: #fff; padding: 48px; text-align: center; border-radius: 2px; }
+  .big-callout .label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: #999; font-weight: 600; }
+  .big-callout .number { font-family: 'Montserrat', sans-serif; font-size: 88px; font-weight: 900; letter-spacing: -3px; line-height: 1; margin: 16px 0; }
+  .big-callout .sub { color: #aaa; font-size: 14px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card { background: #fff; border: 1px solid #e5e5e5; padding: 28px; border-radius: 2px; }
+  .card-title { font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid #000; }
+
+  .progress-wrap { margin: 20px 0; }
+  .progress-track { background: #f0f0f0; height: 28px; border-radius: 2px; overflow: hidden; position: relative; }
+  .progress-fill { background: #000; height: 100%; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; color: #fff; font-weight: 700; font-size: 12px; }
+  .progress-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #666; font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  table th { background: #000; color: #fff; text-align: left; padding: 12px 14px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+  table td { padding: 12px 14px; border-bottom: 1px solid #eee; font-size: 13px; }
+  table tr:last-child td { border-bottom: none; }
+  table tr:hover td { background: #fafafa; }
+  table td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  table tr.total td { background: #000; color: #fff; font-weight: 800; border: none; }
+  table tr.total td.num { color: #fff; }
+
+  .chart-box { background: #fff; border: 1px solid #e5e5e5; padding: 24px; border-radius: 2px; }
+  .chart-box h4 { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; }
+  .chart-container { position: relative; height: 320px; }
+  .chart-container.tall { height: 400px; }
+
+  /* PLATFORM INSIGHTS CARDS */
+  .platform-card { border: 1px solid #000; background: #fff; padding: 24px; border-radius: 2px; }
+  .platform-card .phead { display:flex; justify-content:space-between; align-items:flex-start; }
+  .platform-card .pname { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+  .platform-card .ptag { font-size: 10px; color: #666; letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .platform-card .pbadge { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; padding:3px 8px; border-radius:2px; white-space:nowrap; }
+  .pbadge.full { background:#0a7a0a; color:#fff; }
+  .platform-card .pstats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; }
+  .platform-card .pstats .lbl { font-size: 10px; color: #888; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+  .platform-card .pstats .val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 22px; color: #000; line-height:1.1; }
+  .platform-card .pfoot { margin-top:16px; padding-top:12px; border-top:1px solid #f0f0f0; font-size:11.5px; color:#555; font-weight:600; }
+  .platform-card.total { background:#000; color:#fff; border-color:#000; }
+  .platform-card.total .pname, .platform-card.total .pstats .val { color:#fff; }
+  .platform-card.total .ptag { color:#999; }
+  .platform-card.total .pstats { border-top-color:#333; }
+  .platform-card.total .pstats .lbl { color:#999; }
+  .platform-card.total .pfoot { border-top-color:#333; color:#bbb; }
+
+  .notebox { background: #fff; border: 1px solid #e5e5e5; border-left: 4px solid #000; padding: 20px 24px; margin-bottom: 14px; border-radius: 2px; }
+  .notebox .nt { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .notebox p { font-size: 14px; color: #333; }
+  .note-win { border-left-color: #0a7a0a; }
+  .note-concern { border-left-color: #b00020; }
+
+  .pill-list { list-style: none; }
+  .pill-list li { padding: 9px 0; border-bottom: 1px solid #f0f0f0; font-size: 13.5px; }
+  .pill-list li:last-child { border-bottom: none; }
+
+  .vs-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; background: #000; border: 1px solid #000; align-items: stretch; }
+  .vs-cell { background: #fff; padding: 32px 28px; }
+  .vs-cell.ios { border-right: 1px solid #000; }
+  .vs-divider { background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 3px; padding: 0 18px; }
+  .vs-cell .vs-platform { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #000; margin-bottom: 18px; }
+  .vs-cell .vs-stat { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #f3f3f3; }
+  .vs-cell .vs-stat:last-child { border-bottom: none; }
+  .vs-cell .vs-stat .lbl { font-size: 11px; color: #666; }
+  .vs-cell .vs-stat .val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 18px; color: #000; }
+
+  footer { background: #000; color: #fff; padding: 48px 0; text-align: center; }
+  footer .fmark { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 4px; }
+  footer .ftag { font-size: 10px; letter-spacing: 4px; color: #888; margin-top: 6px; text-transform: uppercase; }
+  footer .fline { margin-top: 24px; font-size: 11px; color: #666; letter-spacing: 1px; }
+
+  .badge-near { background: #c98800; color: #fff; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; font-weight: 700; border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .three-col, .four-col { grid-template-columns: 1fr; }
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-cell.ios { border-right: none; border-bottom: 1px solid #000; }
+    .hero h2 { font-size: 36px; }
+    .big-callout .number { font-size: 60px; }
+    .section-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="brand-header">
+  <div class="brand-row">
+    <div class="logo-block">
+      <div class="logo-mark">A</div>
+      <div class="logo-text">
+        <h1>APPSTAIRS</h1>
+        <div class="tagline">Elevate Your Digital Presence</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="client">CHILL APP</div>
+      <div>Monthly Performance Report</div>
+      <div>May 2026 vs April 2026</div>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="container">
+    <div class="period-badge">Monthly Report · 31 Days · May 1 – 31, 2026</div>
+    <h2>Performance Report<br><span>May 2026</span></h2>
+    <p class="lead">A consolidated monthly view of Chill App's service orders, paid media spend and conversions, App Store activity, and device acquisition — benchmarked against the full month of April 2026, with full-month platform splits and cost-per-purchase detail.</p>
+  </div>
+</div>
+
+<!-- 00 EXECUTIVE OVERVIEW -->
+<section>
+  <div class="container">
+    <span class="section-label">00 · Executive Overview</span>
+    <h2 class="section-title">Spend & Highlights — May vs. April 2026</h2>
+
+    <div class="big-callout">
+      <div class="label">Total Paid Media Spend · May 2026</div>
+      <div class="number">42,429 AED</div>
+      <div class="sub">vs April 2026 · 39,673.46 AED &nbsp;|&nbsp; ▲ +6.9% MoM · +2,756 AED</div>
+    </div>
+
+    <div style="margin-top:32px" class="card">
+      <div class="card-title">Spend Comparison · May vs Apr</div>
+      <table>
+        <thead><tr><th>Period</th><th class="num">Spend (AED)</th><th class="num">Orders</th><th class="num">Paid Purchases</th><th class="num">Cost / Purchase</th></tr></thead>
+        <tbody>
+          <tr><td>April 2026</td><td class="num">39,673.46</td><td class="num">5,742</td><td class="num">923</td><td class="num">42.98 AED</td></tr>
+          <tr><td>May 2026</td><td class="num">42,429.48</td><td class="num">5,641</td><td class="num">1,075</td><td class="num">39.47 AED</td></tr>
+          <tr class="total"><td>Δ MoM</td><td class="num">+6.9%</td><td class="num">−1.8%</td><td class="num">+16.5%</td><td class="num">−8.2%</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px;font-size:13.5px;color:#555">Spend grew +6.9% and paid-attributed purchases grew faster at +16.5% (923 → 1,075), so cost-per-purchase actually improved −8.2% to 39.47 AED. Yet total orders (all sources) eased −1.8% — paid efficiency is up while non-paid/repeat volume softened. Snapchat leads on purchase CPO (16.28 AED) and Apple on install CPI (6.98 AED).</p>
+    </div>
+
+    <div class="four-col" style="margin-top:32px">
+      <div class="kpi" style="border:1px solid #000">
+        <div class="kpi-label">Spend MoM</div>
+        <div class="kpi-value">+6.9%</div>
+        <div class="kpi-sub">42,429 vs 39,673 AED</div>
+      </div>
+      <div class="kpi" style="border:1px solid #000">
+        <div class="kpi-label">Cost / Purchase</div>
+        <div class="kpi-value">39.47</div>
+        <div class="kpi-sub">AED · −8.2% MoM (42.98)</div>
+      </div>
+      <div class="kpi" style="border:1px solid #000">
+        <div class="kpi-label">Orders MoM</div>
+        <div class="kpi-value">−1.8%</div>
+        <div class="kpi-sub">5,641 vs 5,742 orders</div>
+      </div>
+      <div class="kpi" style="border:1px solid #000">
+        <div class="kpi-label">Target Achievement</div>
+        <div class="kpi-value">75.2%</div>
+        <div class="kpi-sub">5,641 / 7,500 · −1,859 to target</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:32px">
+      <div class="card">
+        <div class="card-title" style="color:#0a7a0a;border-color:#0a7a0a">▲ Wins</div>
+        <ul class="pill-list">
+          <li>Paid purchases <strong>▲ +16.5%</strong> (923 → 1,075) at <strong>−8.2% cost/purchase</strong></li>
+          <li>Meta purchases <strong>▲ +109%</strong> (44 → 92) · CPO halved (148 → 71 AED)</li>
+          <li>TikTok purchases <strong>▲ +57%</strong> (149 → 234) · CPO −19.5%</li>
+          <li>Apple installs <strong>▲ +41.5%</strong> (494 → 699) at <strong>−21% CPI</strong> (6.98 AED)</li>
+          <li>Snapchat best purchase CPO <strong>16.28 AED</strong> · Prestige/Detailing/Tint all up 22–43%</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#b00020;border-color:#b00020">▼ Concerns</div>
+        <ul class="pill-list">
+          <li>Total orders <strong>▼ −1.8%</strong> · Standard Wash <strong>▼ −3.4%</strong></li>
+          <li>Blended CPO/order <strong>▲ +8.9%</strong> (6.91 → 7.52) — spend up, orders down</li>
+          <li>Google purchases <strong>▼ −22%</strong> (190 → 148) · CPO up to 75.49 AED</li>
+          <li>iOS Downloads <strong>▼ −10.1%</strong> (2,314 → 2,080)</li>
+          <li>Target hit only <strong>75.2%</strong> of the raised 7,500 goal (−1,859)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 ORDERS OVERVIEW -->
+<section class="alt">
+  <div class="container">
+    <span class="section-label">01 · Orders Overview</span>
+    <h2 class="section-title">Total Orders & Cancellation</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value">5,641</div>
+        <div class="kpi-sub">May 1 – 31, 2026</div>
+        <div class="kpi-change down">▼ −1.8% vs April (5,742)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Rejected / Cancelled</div>
+        <div class="kpi-value">477</div>
+        <div class="kpi-sub">8.46% cancellation rate</div>
+        <div class="kpi-change down">▲ +0.6% vs April (474)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Successful Orders</div>
+        <div class="kpi-value">5,164</div>
+        <div class="kpi-sub">Accepted + Completed + Rated</div>
+        <div class="kpi-change down">▼ −2.0% vs April (5,268)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Daily Orders</div>
+        <div class="kpi-value">182.0</div>
+        <div class="kpi-sub">total orders / day · May</div>
+        <div class="kpi-change down">▼ −4.9% vs April (191.4)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SERVICES -->
+<section>
+  <div class="container">
+    <span class="section-label">02 · Services Performance</span>
+    <h2 class="section-title">Every Service · May 2026 vs April 2026</h2>
+    <div class="two-col">
+      <div class="chart-box">
+        <h4>Order Mix by Service — May</h4>
+        <div class="chart-container"><canvas id="mixChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Service Rankings — May vs Apr</div>
+        <table>
+          <thead><tr><th>Service</th><th class="num">Apr</th><th class="num">May</th><th class="num">Δ</th></tr></thead>
+          <tbody>
+            <tr><td>Standard Wash</td><td class="num">4,906</td><td class="num">4,738</td><td class="num down">−3.4%</td></tr>
+            <tr><td>Premium Wash</td><td class="num">640</td><td class="num">660</td><td class="num up">+3.1%</td></tr>
+            <tr><td>Prestige Wash</td><td class="num">88</td><td class="num">124</td><td class="num up">+40.9%</td></tr>
+            <tr><td>Window Tint</td><td class="num">63</td><td class="num">77</td><td class="num up">+22.2%</td></tr>
+            <tr><td>Car Detailing</td><td class="num">21</td><td class="num">30</td><td class="num up">+42.9%</td></tr>
+            <tr><td>Polishing</td><td class="num">15</td><td class="num">9</td><td class="num down">−40.0%</td></tr>
+            <tr><td>Car Recovery</td><td class="num">4</td><td class="num">2</td><td class="num down">−50.0%</td></tr>
+            <tr><td>Car Registration</td><td class="num">0</td><td class="num">1</td><td class="num up">NEW</td></tr>
+            <tr class="total"><td>TOTAL</td><td class="num">5,742</td><td class="num">5,641</td><td class="num">−1.8%</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;font-size:12px;color:#888">Quick Wash (3), Wash On The Go (1) and Ceramic (1) ran in April but recorded no May orders.</p>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:32px">
+      <h4>Service Volume · May vs April (excl. Standard Wash)</h4>
+      <div class="chart-container"><canvas id="servCompare"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 TARGET -->
+<section class="alt">
+  <div class="container">
+    <span class="section-label">03 · Target Progress</span>
+    <h2 class="section-title">Reached from May Target</h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">May Target Achievement <span class="badge-near" style="float:right;background:#b00020">● Behind Target</span></div>
+        <div style="font-family:'Montserrat';font-weight:900;font-size:64px;letter-spacing:-2px;line-height:1">75.2%</div>
+        <div style="color:#666;font-size:13px;margin-bottom:8px">5,641 of 7,500 orders · Final May result</div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" style="width:75.2%">75.2%</div></div>
+          <div class="progress-meta"><span>0</span><span>Target: 7,500</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Final Pacing — May 2026</div>
+        <table>
+          <tbody>
+            <tr><td>May Monthly Target</td><td class="num">7,500</td></tr>
+            <tr><td>Required Avg. Daily Orders</td><td class="num">241.9 / day</td></tr>
+            <tr><td>Actual Orders (May 1–31)</td><td class="num">5,641</td></tr>
+            <tr><td>May Daily Avg (Total)</td><td class="num">182.0 / day</td></tr>
+            <tr><td>Gap to Target</td><td class="num down">−1,859 orders</td></tr>
+            <tr><td>April Total Orders</td><td class="num">5,742</td></tr>
+            <tr><td>April Achievement (vs 6,250)</td><td class="num">91.9%</td></tr>
+            <tr class="total"><td>MoM Achievement</td><td class="num">−16.7 pts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="margin-top:24px;font-size:14px;color:#444">24.8% short of the raised 7,500 target — a gap of −1,859 orders. Hitting 7,500 needs 241.9 orders/day vs the 182/day actual. The target was lifted from April's 6,250 (which the same May volume would have reached at 90.3%), so part of the lower achievement is the higher bar. Closing the gap needs both a Standard Wash re-acceleration and a realistic look at whether 7,500 is achievable at the current run-rate.</p>
+  </div>
+</section>
+
+<!-- 04 PERIOD COMPARISON -->
+<section>
+  <div class="container">
+    <span class="section-label">04 · Period Comparison</span>
+    <h2 class="section-title">May 2026 vs. April 2026 — Full Month</h2>
+    <div class="card">
+      <div class="card-title">Month-over-Month</div>
+      <table>
+        <thead><tr><th>Metric</th><th class="num">April</th><th class="num">May</th><th class="num">Δ</th></tr></thead>
+        <tbody>
+          <tr><td>Total Orders</td><td class="num">5,742</td><td class="num">5,641</td><td class="num down">−1.8%</td></tr>
+          <tr><td>Successful Orders</td><td class="num">5,268</td><td class="num">5,164</td><td class="num down">−2.0%</td></tr>
+          <tr><td>Cancelled / Rejected</td><td class="num">474</td><td class="num">477</td><td class="num down">+0.6%</td></tr>
+          <tr><td>Cancellation Rate</td><td class="num">8.25%</td><td class="num">8.46%</td><td class="num down">+0.20 pts</td></tr>
+          <tr><td>Avg. Daily Orders (Total)</td><td class="num">191.4</td><td class="num">182.0</td><td class="num down">−4.9%</td></tr>
+          <tr><td>Total Ad Spend (AED)</td><td class="num">39,673.46</td><td class="num">42,429.48</td><td class="num down">+6.9%</td></tr>
+          <tr><td>Total Paid Purchases</td><td class="num">923</td><td class="num">1,075</td><td class="num up">+16.5%</td></tr>
+          <tr><td>Cost per Paid Purchase (AED)</td><td class="num">42.98</td><td class="num">39.47</td><td class="num up">−8.2%</td></tr>
+          <tr><td>Blended CPO (AED · all orders)</td><td class="num">6.91</td><td class="num">7.52</td><td class="num down">+8.9%</td></tr>
+          <tr><td>iOS Downloads (App Store)</td><td class="num">2,314</td><td class="num">2,080</td><td class="num down">−10.1%</td></tr>
+          <tr><td>Android Device Acq. (UAE, GA4)</td><td class="num">397</td><td class="num">≈ 377*</td><td class="num flat">≈ flat</td></tr>
+          <tr><td>Target Achievement</td><td class="num">91.9%†</td><td class="num">75.2%</td><td class="num down">−16.7 pts</td></tr>
+          <tr class="total"><td>Net MoM Direction</td><td class="num" colspan="3" style="text-align:right">Paid efficiency up · orders softer · target bar raised</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;font-size:12px;color:#888">†April measured against its 6,250 target; May against the raised 7,500 target. *Android device acquisitions read from the GA4 chart for May 1–31 (~12.2/day vs April's 13.2/day), estimated from the chart. Spend converted at USD × 3.67 for Snapchat, Meta, and Apple Search Ads.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 APP STORE -->
+<section class="alt">
+  <div class="container">
+    <span class="section-label">05 · App Store Performance</span>
+    <h2 class="section-title">iOS Downloads & Android Acquisition</h2>
+    <div class="vs-grid">
+      <div class="vs-cell ios">
+        <div class="vs-platform">📱 iOS (App Store Connect)</div>
+        <div class="vs-stat"><span class="lbl">May Total Downloads</span><span class="val">2,080</span></div>
+        <div class="vs-stat"><span class="lbl">April Downloads</span><span class="val">2,314</span></div>
+        <div class="vs-stat"><span class="lbl">MoM Δ Downloads</span><span class="val down">−10.1%</span></div>
+        <div class="vs-stat"><span class="lbl">Apple Search Ads Installs</span><span class="val">699</span></div>
+        <div class="vs-stat"><span class="lbl">Apple Search Ads CPI</span><span class="val">6.98 AED</span></div>
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-cell">
+        <div class="vs-platform">🤖 Android (UAE · GA4)</div>
+        <div class="vs-stat"><span class="lbl">May Device Acquisitions</span><span class="val">≈ 377</span></div>
+        <div class="vs-stat"><span class="lbl">April Device Acquisitions</span><span class="val">397</span></div>
+        <div class="vs-stat"><span class="lbl">MoM Δ Acquisitions</span><span class="val flat">≈ −5.0%</span></div>
+        <div class="vs-stat"><span class="lbl">Avg Daily Acquisitions</span><span class="val">≈ 12.2</span></div>
+        <div class="vs-stat"><span class="lbl">Peak Day</span><span class="val">22</span></div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:32px">
+      <div class="chart-box">
+        <h4>iOS Total Downloads · Daily (May)</h4>
+        <div class="chart-container"><canvas id="iosChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <h4>Android Device Acquisition · UAE (May 1–31)</h4>
+        <div class="chart-container"><canvas id="acqChart"></canvas></div>
+      </div>
+    </div>
+    <p style="margin-top:24px;font-size:14px;color:#444">iOS downloads softened −10.1% MoM (2,080 vs 2,314) — top-of-funnel needs reinforcement even though paid efficiency on Apple Search Ads improved. Android acquisition held broadly flat (~12.2/day vs 13.2). Both series show a strong late-month spike around May 26.</p>
+  </div>
+</section>
+
+<!-- 06 PAID MEDIA -->
+<section>
+  <div class="container">
+    <span class="section-label">06 · Paid Media</span>
+    <h2 class="section-title">Platform Insights — May 2026</h2>
+    <p style="margin:-20px 0 32px;color:#666;font-size:14px">Focus: <strong>App Installs + Purchase campaigns</strong>, full month (May 1–31). All spend in AED; Snapchat, Meta, and Apple converted from USD × 3.67. Purchases are platform-reported conversions (Apple Search Ads runs install-only campaigns).</p>
+
+    <div class="three-col">
+      <div class="platform-card">
+        <div class="phead"><div><div class="pname">Snapchat</div><div class="ptag">Purchase Campaigns</div></div><span class="pbadge full">Full month</span></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">9,786.90</div></div>
+          <div><div class="lbl">Purchases</div><div class="val">601</div></div>
+          <div><div class="lbl">Impressions</div><div class="val">311,943</div></div>
+          <div><div class="lbl">CPO</div><div class="val">16.28</div></div>
+        </div>
+        <div class="pfoot">Best purchase CPO of any channel · purchases ▲ +11.3% MoM</div>
+      </div>
+
+      <div class="platform-card">
+        <div class="phead"><div><div class="pname">TikTok</div><div class="ptag">App Retargeting + Video</div></div><span class="pbadge full">Full month</span></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">10,074.27</div></div>
+          <div><div class="lbl">Installs</div><div class="val">612</div></div>
+          <div><div class="lbl">Purchases</div><div class="val">234</div></div>
+          <div><div class="lbl">CPO / CPI</div><div class="val">43.05<span style="font-size:12px;font-weight:600;color:#888"> / 16.46</span></div></div>
+        </div>
+        <div class="pfoot">Purchases ▲ +57% MoM · nearly all from the App Retargeting campaign</div>
+      </div>
+
+      <div class="platform-card">
+        <div class="phead"><div><div class="pname">Google Ads</div><div class="ptag">App Installs + Search</div></div><span class="pbadge full">Full month</span></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">11,173.21</div></div>
+          <div><div class="lbl">Installs</div><div class="val">510</div></div>
+          <div><div class="lbl">Purchases</div><div class="val">148</div></div>
+          <div><div class="lbl">CPO / CPI</div><div class="val">75.49<span style="font-size:12px;font-weight:600;color:#888"> / 21.91</span></div></div>
+        </div>
+        <div class="pfoot">Largest spend share · purchases ▼ −22% MoM · CPO rising</div>
+      </div>
+
+      <div class="platform-card">
+        <div class="phead"><div><div class="pname">Apple Search Ads</div><div class="ptag">iOS App Installs</div></div><span class="pbadge full">Full month</span></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">4,878.40</div></div>
+          <div><div class="lbl">Installs</div><div class="val">699</div></div>
+          <div><div class="lbl">Impressions</div><div class="val">36,555</div></div>
+          <div><div class="lbl">CPI · TTR</div><div class="val">6.98<span style="font-size:12px;font-weight:600;color:#888"> · 3.07%</span></div></div>
+        </div>
+        <div class="pfoot">Installs ▲ +41.5% MoM at −21% CPI · best efficiency · 1,122 taps</div>
+      </div>
+
+      <div class="platform-card">
+        <div class="phead"><div><div class="pname">Meta</div><div class="ptag">FB + IG + Audience Network</div></div><span class="pbadge full">Full month</span></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">6,516.70</div></div>
+          <div><div class="lbl">Installs</div><div class="val">72</div></div>
+          <div><div class="lbl">Purchases</div><div class="val">92</div></div>
+          <div><div class="lbl">CPO / CPI</div><div class="val">70.83<span style="font-size:12px;font-weight:600;color:#888"> / 90.51</span></div></div>
+        </div>
+        <div class="pfoot">Purchases ▲ +109% MoM · CPO halved (148 → 71 AED)</div>
+      </div>
+
+      <div class="platform-card total">
+        <div class="phead"><div><div class="pname">Total — 5 Platforms</div><div class="ptag">Full month · May 2026</div></div></div>
+        <div class="pstats">
+          <div><div class="lbl">Spend</div><div class="val">42,429</div></div>
+          <div><div class="lbl">Purchases</div><div class="val">1,075</div></div>
+          <div><div class="lbl">Cost / Purchase</div><div class="val">39.47</div></div>
+          <div><div class="lbl">Best CPO</div><div class="val" style="font-size:18px">Snapchat</div></div>
+        </div>
+        <div class="pfoot">1,918 installs · 1.42M impressions · cost/purchase ▼ −8.2% MoM (42.98 → 39.47)</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:32px">
+      <div class="card-title">Consolidated Platform Summary — May 2026</div>
+      <table>
+        <thead><tr><th>Platform</th><th class="num">Spend (AED)</th><th class="num">Impressions</th><th class="num">Installs</th><th class="num">Purchases</th><th class="num">CPI (AED)</th><th class="num">CPO (AED)</th></tr></thead>
+        <tbody>
+          <tr><td>Google Ads</td><td class="num">11,173.21</td><td class="num">74,353</td><td class="num">510</td><td class="num">148</td><td class="num">21.91</td><td class="num">75.49</td></tr>
+          <tr><td>TikTok</td><td class="num">10,074.27</td><td class="num">811,072</td><td class="num">612</td><td class="num">234</td><td class="num">16.46</td><td class="num">43.05</td></tr>
+          <tr><td>Snapchat</td><td class="num">9,786.90</td><td class="num">311,943</td><td class="num">25</td><td class="num">601</td><td class="num">—</td><td class="num">16.28</td></tr>
+          <tr><td>Meta</td><td class="num">6,516.70</td><td class="num">181,249</td><td class="num">72</td><td class="num">92</td><td class="num">90.51</td><td class="num">70.83</td></tr>
+          <tr><td>Apple Search Ads</td><td class="num">4,878.40</td><td class="num">36,555</td><td class="num">699</td><td class="num">—</td><td class="num">6.98</td><td class="num">—</td></tr>
+          <tr class="total"><td>TOTAL</td><td class="num">42,429.48</td><td class="num">1,415,172</td><td class="num">1,918</td><td class="num">1,075</td><td class="num">22.12</td><td class="num">39.47</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;font-size:12px;color:#888">Snapchat CPI omitted — its May budget ran almost entirely on purchase campaigns (25 installs). TOTAL CPO = total spend ÷ all paid purchases.</p>
+    </div>
+
+    <div class="two-col" style="margin-top:32px">
+      <div class="chart-box">
+        <h4>Spend & Purchases by Platform — May</h4>
+        <div class="chart-container"><canvas id="spendChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <h4>Cost per Purchase by Platform · May vs April (AED)</h4>
+        <div class="chart-container"><canvas id="cpoChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:32px">
+      <div class="card-title">Spend & Conversions — May vs April</div>
+      <table>
+        <thead><tr><th>Platform</th><th class="num">May Spend</th><th class="num">Apr Spend</th><th class="num">May Purch.</th><th class="num">Apr Purch.</th><th class="num">May CPO</th><th class="num">Apr CPO</th></tr></thead>
+        <tbody>
+          <tr><td>Snapchat</td><td class="num">9,786.90</td><td class="num">9,493.01</td><td class="num">601</td><td class="num">540</td><td class="num">16.28</td><td class="num">17.58</td></tr>
+          <tr><td>TikTok</td><td class="num">10,074.27</td><td class="num">7,964.36</td><td class="num">234</td><td class="num">149</td><td class="num">43.05</td><td class="num">53.45</td></tr>
+          <tr><td>Meta</td><td class="num">6,516.70</td><td class="num">6,516.56</td><td class="num">92</td><td class="num">44</td><td class="num">70.83</td><td class="num">148.10</td></tr>
+          <tr><td>Google Ads</td><td class="num">11,173.21</td><td class="num">11,325.70</td><td class="num">148</td><td class="num">190</td><td class="num">75.49</td><td class="num">59.61</td></tr>
+          <tr><td>Apple Search Ads</td><td class="num">4,878.40</td><td class="num">4,373.83</td><td class="num">— *</td><td class="num">— *</td><td class="num">— *</td><td class="num">— *</td></tr>
+          <tr class="total"><td>TOTAL</td><td class="num">42,429.48</td><td class="num">39,673.46</td><td class="num">1,075</td><td class="num">923</td><td class="num">39.47</td><td class="num">42.98</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;font-size:12px;color:#888">* Apple Search Ads runs install-only campaigns (699 installs at 6.98 AED CPI in May vs 494 at 8.85 in April). CPO shown per purchase for the other four platforms.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 NOTES -->
+<section class="alt">
+  <div class="container">
+    <span class="section-label">07 · Notes</span>
+    <h2 class="section-title">Period Notes — May vs April 2026</h2>
+    <div class="notebox note-win">
+      <div class="nt">▸ Paid efficiency improved across the board</div>
+      <p>Paid-attributed purchases grew +16.5% (923 → 1,075) while cost-per-purchase fell −8.2% to 39.47 AED. Meta led the turnaround (purchases +109%, CPO 148 → 71 AED), TikTok purchases +57% (CPO −19.5%), Snapchat +11.3% at the cheapest CPO (16.28 AED), and Apple installs +41.5% at a −21% CPI. The paid engine is clearly more efficient than in April.</p>
+    </div>
+    <div class="notebox note-concern">
+      <div class="nt">▸ ...but total orders still dipped −1.8%</div>
+      <p>Despite stronger paid output, total orders (all sources) fell to 5,641 and blended CPO per order rose +8.9% to 7.52 AED. With paid purchases up but orders down, the softness sits in non-paid / repeat demand — and in Standard Wash (−168 orders), which drove most of the decline. Worth investigating retention and organic channels.</p>
+    </div>
+    <div class="notebox note-concern">
+      <div class="nt">▸ Google Ads is the one channel going backwards</div>
+      <p>Google purchases ▼ −22% (190 → 148) and CPO rose to 75.49 AED (from 59.61) on roughly flat spend — the worst efficiency trend of the five. The "Dubai – AD app installs" unit remains the strongest Google performer (78 purchases); the rest needs review.</p>
+    </div>
+    <div class="notebox note-win">
+      <div class="nt">▸ Higher-margin service tiers rebounded</div>
+      <p>Prestige ▲ +40.9% (88 → 124), Detailing ▲ +42.9% (21 → 30), Window Tint ▲ +22.2% (63 → 77), Premium back to ▲ +3.1%. Premium + Prestige combined +7.7% — a healthier mix even with total volume down.</p>
+    </div>
+    <div class="notebox note-concern">
+      <div class="nt">▸ iOS top-of-funnel softened; target raised to 7,500</div>
+      <p>iOS downloads ▼ −10.1% (2,314 → 2,080) and Android acquisition held flat (~12.2/day). The May target was lifted to 7,500 (from 6,250); the 5,641 result equals 75.2% — needing 241.9/day vs 182/day actual. The same volume was 90.3% against the old bar.</p>
+    </div>
+
+    <h3 style="font-family:'Montserrat';font-weight:800;font-size:22px;margin:40px 0 18px">Recommendations · June 2026</h3>
+    <div class="card">
+      <table>
+        <thead><tr><th>Recommended Action</th></tr></thead>
+        <tbody>
+          <tr><td>Scale Snapchat (16.28 AED CPO) and Apple Search Ads (6.98 AED CPI) — the cheapest converters, both capacity-capped</td></tr>
+          <tr><td>Launch a Google Ads <strong>in-app actions</strong> campaign to lift purchases (down −22% MoM)</td></tr>
+          <tr><td><strong>Run promotional offers to boost orders</strong> — Standard 50% · Premium 50% · Prestige 50% · Polishing 40% · Deep Cleaning 40% · Ceramic 40% · Tinting 20%</td></tr>
+          <tr><td>Keep scaling Meta &amp; TikTok while CPOs keep falling; concentrate TikTok on the App Retargeting campaign</td></tr>
+          <tr><td>Reinforce iOS top-of-funnel to reverse the −10.1% download dip; pressure-test the 7,500 target vs the 182/day run-rate</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="fmark">APPSTAIRS</div>
+    <div class="ftag">Elevate Your Digital Presence</div>
+    <div class="fline">Chill App · Monthly Performance Report · May 1 – 31, 2026 vs April 1 – 30, 2026 · Prepared by AppStairs Performance Team</div>
+  </div>
+</footer>
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#555';
+
+new Chart(document.getElementById('mixChart'), {
+  type: 'doughnut',
+  data: { labels: ['Standard Wash','Premium Wash','Prestige Wash','Window Tint','Car Detailing','Other'],
+    datasets: [{ data: [4738, 660, 124, 77, 30, 12], backgroundColor: ['#000','#444','#777','#999','#bbb','#ddd'], borderColor: '#fff', borderWidth: 2 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels:{ boxWidth:12, font:{size:12} } } }, cutout: '58%' }
+});
+
+new Chart(document.getElementById('servCompare'), {
+  type: 'bar',
+  data: { labels: ['Premium','Prestige','Window Tint','Car Detailing','Polishing','Car Recovery'],
+    datasets: [ { label: 'April', data: [640,88,63,21,15,4], backgroundColor:'#bbb' }, { label: 'May', data: [660,124,77,30,9,2], backgroundColor:'#000' } ] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position:'top' } }, scales: { y: { beginAtZero:true, grid:{color:'#f0f0f0'} }, x:{ grid:{display:false} } } }
+});
+
+new Chart(document.getElementById('iosChart'), {
+  type: 'line',
+  data: { labels: Array.from({length:31}, (_,i)=> ''+(i+1)),
+    datasets: [{ label: 'iOS Total Downloads', data: [82,100,105,53,86,67,72,65,80,79,62,68,72,63,68,72,82,67,65,62,67,73,75,72,108,182,75,80,82,68,102], borderColor: '#1877F2', backgroundColor: 'rgba(24,119,242,0.08)', borderWidth: 2, tension: 0.3, fill: true, pointRadius: 1.5 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position:'bottom' } }, scales: { y: { beginAtZero:false, grid:{color:'#f0f0f0'} }, x:{ grid:{display:false}, ticks:{ maxTicksLimit: 16 } } } }
+});
+
+new Chart(document.getElementById('acqChart'), {
+  type: 'line',
+  data: { labels: Array.from({length:31}, (_,i)=> ''+(i+1)),
+    datasets: [{ label: 'Device acquisition (UAE)', data: [9,13,18,13,22,12,20,11,14,21,8,8,10,9,6,10,9,7,10,16,12,13,11,7,11,22,10,10,7,11,17], borderColor: '#0d4a6b', backgroundColor: 'rgba(13,74,107,0.08)', borderWidth: 2, tension: 0.3, fill: true, pointRadius: 1.5 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position:'bottom' } }, scales: { y: { beginAtZero:true, grid:{color:'#f0f0f0'} }, x:{ grid:{display:false}, ticks:{ maxTicksLimit: 16 } } } }
+});
+
+new Chart(document.getElementById('spendChart'), {
+  type: 'bar',
+  data: { labels: ['Google','TikTok','Snapchat','Meta','Apple'],
+    datasets: [ { label:'Spend (AED)', data: [11173.21,10074.27,9786.90,6516.70,4878.40], backgroundColor:'#000', yAxisID:'y' }, { label:'Purchases', data:[148,234,601,92,0], backgroundColor:'#9aa7b1', yAxisID:'y1' } ] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position:'top' } }, scales: { y: { beginAtZero:true, position:'left', grid:{color:'#f0f0f0'}, title:{display:true,text:'Spend (AED)'} }, y1:{ beginAtZero:true, position:'right', grid:{display:false}, title:{display:true,text:'Purchases'} }, x:{ grid:{display:false} } } }
+});
+
+new Chart(document.getElementById('cpoChart'), {
+  type: 'bar',
+  data: { labels: ['Snapchat','TikTok','Meta','Google'],
+    datasets: [ { label: 'April CPO', data: [17.58,53.45,148.10,59.61], backgroundColor:'#bbb' }, { label: 'May CPO', data: [16.28,43.05,70.83,75.49], backgroundColor:'#000' } ] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position:'top' } }, scales: { y: { beginAtZero:true, grid:{color:'#f0f0f0'} }, x:{ grid:{display:false} } } }
+});
+</script>
+
+</body>
+</html>
